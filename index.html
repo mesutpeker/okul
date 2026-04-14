@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Okul Kütüphane Sistemi</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Okul Kütüphane Sistemi</h1>
+            <nav id="mainNav">
+                <button type="button" data-section="lending">Ödünç İşlemleri</button>
+                <button type="button" data-section="books">Kitaplar</button>
+                <button type="button" data-section="students">Öğrenciler</button>
+                <button type="button" data-section="backup">Yedekleme</button>
+                <button type="button" data-section="reports">Raporlar</button>
+            </nav>
+        </header>
+
+        <main>
+            <section id="lending" class="section hidden">
+                <div id="alertsPanel" class="alerts-panel">
+                    <div class="alert-card critical">
+                        <span class="alert-label">Geciken</span>
+                        <strong id="overdueCount">0</strong>
+                    </div>
+                    <div class="alert-card high">
+                        <span class="alert-label">Bugün Teslim</span>
+                        <strong id="dueTodayCount">0</strong>
+                    </div>
+                    <div class="alert-card medium">
+                        <span class="alert-label">3 Gün İçinde</span>
+                        <strong id="dueSoonCount">0</strong>
+                    </div>
+                    <div class="alert-card normal">
+                        <span class="alert-label">Aktif Ödünç</span>
+                        <strong id="borrowedCount">0</strong>
+                    </div>
+                </div>
+                <div class="urgent-list-card">
+                    <h3>Uyarı Paneli</h3>
+                    <div id="urgentAlertsList" class="urgent-alerts-list"></div>
+                </div>
+                <div class="lending-container">
+                    <div class="lending-form">
+                        <h3>Yeni Ödünç Verme</h3>
+                        <div class="search-container">
+                            <input type="text" id="lendingStudent" placeholder="Öğrenci Ara..." autocomplete="off">
+                            <div id="studentSuggestions" class="suggestions"></div>
+                        </div>
+                        <input type="hidden" id="selectedStudentId">
+
+                        <div class="search-container">
+                            <input type="text" id="lendingBook" placeholder="Kitap Ara..." autocomplete="off">
+                            <div id="bookSuggestions" class="suggestions"></div>
+                        </div>
+                        <input type="hidden" id="selectedBookId">
+
+                        <button type="button" id="lendBookButton" class="action-btn">Ödünç Ver</button>
+                    </div>
+                    <div class="lending-form quick-return-form">
+                        <h3>Hızlı Barkod İade</h3>
+                        <p class="helper-text">Kitap barkodunu ya da tekil kopya kodunu okutun. Uygun aktif kayıt bulunursa iade alınır.</p>
+                        <input type="text" id="quickReturnInput" placeholder="Barkod ile hızlı iade..." autocomplete="off">
+                        <button type="button" id="quickReturnButton" class="action-btn">İade Al</button>
+                        <div id="quickReturnStatus" class="quick-return-status" aria-live="polite"></div>
+                    </div>
+                    <div class="lendings-list-container">
+                        <h3>Ödünç İşlemleri</h3>
+                        <div class="search-container">
+                            <input type="text" id="searchLendings" placeholder="Ödünç kayıtlarında ara..." autocomplete="off">
+                        </div>
+                        <div id="lendingsList" class="list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="books" class="section">
+                <h2>Kitap Yönetimi</h2>
+                <div class="form-group">
+                    <input type="text" id="barcodeInput" placeholder="Barkod Okutun..." autocomplete="off">
+                </div>
+                <form id="bookForm">
+                    <input type="text" id="bookTitle" placeholder="Kitap Adı" required>
+                    <input type="text" id="bookAuthor" placeholder="Yazar" required>
+                    <input type="text" id="bookISBN" placeholder="ISBN" required>
+                    <div class="copy-number-container">
+                        <label for="copyCount">Kopya Sayısı:</label>
+                        <input type="number" id="copyCount" value="1" min="1" max="100">
+                    </div>
+                    <button type="submit">Kitap Ekle</button>
+                </form>
+                <h3>Kitap Listesi</h3>
+                <div class="search-container list-search">
+                    <input type="text" id="bookSearch" placeholder="Kitap Ara..." autocomplete="off">
+                </div>
+                <div id="booksList" class="list"></div>
+            </section>
+
+            <section id="students" class="section hidden">
+                <h2>Öğrenci Yönetimi</h2>
+                <div class="form-group">
+                    <input type="file" id="studentImport" accept=".json,.doc,.rtf,.xls,.xlsx,application/json,application/msword,application/rtf,text/rtf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+                    <button type="button" id="importStudentsButton">Öğrenci Listesi İçe Aktar</button>
+                    <button type="button" id="deleteAllStudentsButton" class="action-btn delete-btn">Tüm Öğrencileri Sil</button>
+                </div>
+                <form id="studentForm">
+                    <input type="text" id="studentNumber" placeholder="Öğrenci No" required>
+                    <input type="text" id="studentName" placeholder="Ad Soyad" required>
+                    <input type="text" id="studentClass" placeholder="Sınıf" required>
+                    <button type="submit">Öğrenci Ekle</button>
+                </form>
+                <h3>Öğrenci Listesi</h3>
+                <div class="search-container list-search">
+                    <input type="text" id="studentSearch" placeholder="Öğrenci Ara..." autocomplete="off">
+                </div>
+                <div id="studentsList" class="list"></div>
+            </section>
+
+            <section id="backup" class="section hidden">
+                <h2>Yedekleme İşlemleri</h2>
+                <div class="backup-container">
+                    <button type="button" id="createBackupButton">Yedek Oluştur</button>
+                    <input type="file" id="restoreFile" accept=".json,application/json">
+                    <button type="button" id="previewBackupButton">Yedeği Önizle</button>
+                    <button type="button" id="restoreBackupButton">Yedekten Geri Yükle</button>
+                </div>
+                <div id="backupPreview" class="backup-preview hidden" aria-live="polite">
+                    <h3>Geri Yükleme Önizlemesi</h3>
+                    <div class="preview-stats">
+                        <div class="preview-stat">
+                            <span>Kitap</span>
+                            <strong id="previewBooksCount">0</strong>
+                        </div>
+                        <div class="preview-stat">
+                            <span>Öğrenci</span>
+                            <strong id="previewStudentsCount">0</strong>
+                        </div>
+                        <div class="preview-stat">
+                            <span>Ödünç</span>
+                            <strong id="previewLendingsCount">0</strong>
+                        </div>
+                    </div>
+                    <div id="backupPreviewMeta" class="preview-meta"></div>
+                    <div id="backupPreviewWarnings" class="preview-warnings"></div>
+                </div>
+            </section>
+
+            <section id="reports" class="section hidden">
+                <h2>Raporlar</h2>
+                <div class="report-summary-grid">
+                    <div class="report-summary-card">
+                        <span class="alert-label">Toplam İşlem</span>
+                        <strong id="reportTotalLendings">0</strong>
+                    </div>
+                    <div class="report-summary-card">
+                        <span class="alert-label">En Çok Okunan</span>
+                        <strong id="reportTopBook">-</strong>
+                    </div>
+                    <div class="report-summary-card">
+                        <span class="alert-label">En Aktif Sınıf</span>
+                        <strong id="reportTopClass">-</strong>
+                    </div>
+                    <div class="report-summary-card">
+                        <span class="alert-label">Son Dolaşım Ayı</span>
+                        <strong id="reportLatestMonth">-</strong>
+                    </div>
+                </div>
+                <div class="report-table-grid">
+                    <div class="report-panel">
+                        <h3>En Çok Okunan Kitaplar</h3>
+                        <div id="topBooksReport" class="mini-report-list"></div>
+                    </div>
+                    <div class="report-panel">
+                        <h3>Sınıf Bazlı Kullanım</h3>
+                        <div id="classUsageReport" class="mini-report-list"></div>
+                    </div>
+                    <div class="report-panel full-width">
+                        <h3>Aylık Dolaşım</h3>
+                        <div id="monthlyCirculationReport" class="mini-report-list"></div>
+                    </div>
+                </div>
+                <div class="form-group report-actions">
+                    <button type="button" data-report="/api/reports/students.xlsx">Öğrenci Listesi Excel</button>
+                    <button type="button" data-report="/api/reports/students.csv">Öğrenci Listesi CSV</button>
+                    <button type="button" data-report="/api/reports/books.xlsx">Kitap Listesi Excel</button>
+                    <button type="button" data-report="/api/reports/books.csv">Kitap Listesi CSV</button>
+                    <button type="button" data-report="/api/reports/borrowed.xlsx">Ödünç Kitaplar Excel</button>
+                    <button type="button" data-report="/api/reports/borrowed.csv">Ödünç Kitaplar CSV</button>
+                    <button type="button" data-report="/api/reports/returned.xlsx">İade Kitaplar Excel</button>
+                    <button type="button" data-report="/api/reports/returned.csv">İade Kitaplar CSV</button>
+                    <button type="button" data-report="/api/reports/top-books.xlsx">En Çok Okunan Excel</button>
+                    <button type="button" data-report="/api/reports/top-books.csv">En Çok Okunan CSV</button>
+                    <button type="button" data-report="/api/reports/class-usage.xlsx">Sınıf Kullanımı Excel</button>
+                    <button type="button" data-report="/api/reports/class-usage.csv">Sınıf Kullanımı CSV</button>
+                    <button type="button" data-report="/api/reports/monthly-circulation.xlsx">Aylık Dolaşım Excel</button>
+                    <button type="button" data-report="/api/reports/monthly-circulation.csv">Aylık Dolaşım CSV</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="editBookPopup" class="popup-overlay" aria-hidden="true">
+        <div class="popup-content">
+            <button type="button" class="popup-close" data-close="editBookPopup">&times;</button>
+            <div class="popup-header">
+                <h3>Kitap Düzenle</h3>
+            </div>
+            <form id="editBookForm" class="popup-form">
+                <input type="text" id="editBookTitle" placeholder="Kitap Adı" required>
+                <input type="text" id="editBookAuthor" placeholder="Yazar" required>
+                <input type="text" id="editBookISBN" placeholder="ISBN" readonly>
+                <input type="number" id="editBookCopyCount" placeholder="Kopya Sayısı" min="1" max="1000" required>
+                <div class="popup-footer">
+                    <button type="button" data-close="editBookPopup" class="action-btn">İptal</button>
+                    <button type="submit" class="action-btn">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="editStudentPopup" class="popup-overlay" aria-hidden="true">
+        <div class="popup-content">
+            <button type="button" class="popup-close" data-close="editStudentPopup">&times;</button>
+            <div class="popup-header">
+                <h3>Öğrenci Düzenle</h3>
+            </div>
+            <form id="editStudentForm" class="popup-form">
+                <input type="text" id="editStudentNumber" placeholder="Öğrenci No" required>
+                <input type="text" id="editStudentName" placeholder="Ad Soyad" required>
+                <input type="text" id="editStudentClass" placeholder="Sınıf" required>
+                <div class="popup-footer">
+                    <button type="button" data-close="editStudentPopup" class="action-btn">İptal</button>
+                    <button type="submit" class="action-btn">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="node_modules/xlsx/dist/xlsx.full.min.js?v=20260409"></script>
+    <script src="js/app.js?v=20260409"></script>
+</body>
+</html>

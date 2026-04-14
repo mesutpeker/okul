@@ -1,0 +1,56 @@
+{
+  "name": "okul-kutuphane-sistemi",
+  "private": true,
+  "version": "1.0.0",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "electron:dev": "electron .",
+    "electron:deps": "electron-builder install-app-deps",
+    "dist:win": "npm run electron:deps && electron-builder --win portable",
+    "dist:win-setup": "npm run electron:deps && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "electron": "^36.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.okulkutuphane.sistemi",
+    "productName": "Okul Kutuphane Sistemi",
+    "asar": true,
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "electron/**/*",
+      "server.js",
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "node_modules/**/*",
+      "package.json",
+      "package-lock.json",
+      "!data/**/*",
+      "!dist-electron/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "OkulKutuphaneSistemi-${version}.exe"
+    }
+  }
+}
